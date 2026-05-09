@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>INOVA Control Ventas Getnet</title>
+<link rel="stylesheet" href="style.css">
+<meta name="theme-color" content="#d71920">
+</head>
+<body>
+<header class="hero">
+  <div>
+    <h1>INOVA Control Ventas</h1>
+    <p>Registro ejecutivo de visitas, metas, evaluación RUT y cierres Getnet/Santander</p>
+  </div>
+  <div class="brand">GETNET<span>FLOW</span></div>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-view="registro">📝 Registrar</button>
+  <button class="tab" data-view="lider">📊 Panel líder</button>
+  <button class="tab" data-view="datos">📋 Datos</button>
+  <button class="tab" data-view="exportar">📤 Exportar</button>
+</nav>
+
+<main>
+<section id="registro" class="view active">
+  <div class="card warning">App lista para GitHub Pages. Cada ejecutivo registra visitas, el líder ve estadísticas y puede exportar CSV para Excel/Google Sheets.</div>
+  <form id="form" class="card">
+    <h2>1) Ejecutivo y meta</h2>
+    <div class="grid">
+      <label>Fecha <input id="fecha" type="date" required></label>
+      <label>Hora <input id="hora" type="time" required></label>
+      <label>Ejecutivo <input id="ejecutivo" placeholder="Ej: Cristina" required></label>
+      <label>Meta del día <input id="metaDia" type="number" min="1" placeholder="Ej: 5" required></label>
+      <label>N° visita <select id="numeroVisita"></select></label>
+    </div>
+
+    <h2>2) Comercio visitado</h2>
+    <div class="grid">
+      <label>Comercio <input id="comercio" placeholder="Nombre comercio" required></label>
+      <label>Localidad / comuna <input id="localidad" placeholder="Ej: Maipú"></label>
+      <label>Representante legal <input id="representante" placeholder="Opcional"></label>
+      <label>POS actual <input id="posActual" placeholder="Transbank, Mercado Pago, ninguno"></label>
+      <label>Teléfono <input id="telefono" placeholder="+56 9..."></label>
+      <label>Correo <input id="correo" placeholder="correo@cliente.cl"></label>
+    </div>
+
+    <h2>3) RUT a evaluar</h2>
+    <div class="grid">
+      <label>RUT comercio <input id="rutComercio" placeholder="76.123.456-7"></label>
+      <label>RUT representante <input id="rutRepresentante" placeholder="12.345.678-9"></label>
+      <label>RUT natural <input id="rutNatural" placeholder="11.111.111-1"></label>
+    </div>
+
+    <h2>4) Resultado y cierre</h2>
+    <div class="grid">
+      <label>Resultado evaluación
+        <select id="resultado">
+          <option>Pendiente evaluación</option><option>Califica</option><option>No califica</option>
+          <option>Ya tiene POS Getnet</option><option>Ya tiene contratación en curso</option>
+          <option>RUT comercio no registra en el banco</option><option>Requiere documento extra</option>
+        </select>
+      </label>
+      <label>Estado cliente
+        <select id="estado">
+          <option>Interesado</option><option>En espera de documentos del cliente</option><option>Contrato en curso</option>
+          <option>En espera de firma del cliente</option><option>Pendiente contrato por falta de documentos</option>
+          <option>No interesado</option><option>Visitar nuevamente</option><option>Enviar más información al correo</option>
+          <option>Cliente no estaba en el local</option>
+        </select>
+      </label>
+      <label>Tipo venta
+        <select id="tipoVenta">
+          <option>Sin cierre aún</option><option>Arriendo solo POS Getnet</option><option>Plan comercio</option>
+          <option>Venta del POS</option><option>POS + Plan comercio</option><option>No interesado</option>
+        </select>
+      </label>
+      <label>¿Se concretó venta?
+        <select id="venta"><option>No</option><option>Sí</option></select>
+      </label>
+    </div>
+
+    <label>Observaciones
+      <textarea id="observaciones" placeholder="Seguimiento, documentos pendientes, objeciones, hora de visita, etc."></textarea>
+    </label>
+
+    <div class="actions">
+      <button type="button" class="primary" onclick="guardarVisita()">Guardar visita</button>
+      <button type="button" class="secondary" onclick="limpiarCliente()">Limpiar cliente</button>
+      <button type="button" class="dark" onclick="limpiarTodo()">Nuevo ejecutivo</button>
+    </div>
+    <div id="ok" class="ok"></div>
+  </form>
+</section>
+
+<section id="lider" class="view">
+  <div class="stats">
+    <div class="stat"><b id="kVisitas">0</b><span>Visitas</span></div>
+    <div class="stat"><b id="kVentas">0</b><span>Ventas</span></div>
+    <div class="stat"><b id="kRuts">0</b><span>RUT ingresados</span></div>
+    <div class="stat"><b id="kMeta">0</b><span>Meta grupal</span></div>
+    <div class="stat"><b id="kCumplimiento">0%</b><span>Cumplimiento</span></div>
+    <div class="stat"><b id="kLider">-</b><span>Líder</span></div>
+  </div>
+  <div class="card"><h2>Avance grupal</h2><div class="meter"><div id="barCumplimiento" class="fill"></div></div></div>
+  <div id="ranking" class="cards"></div>
+</section>
+
+<section id="datos" class="view">
+  <div class="card">
+    <h2>Registros guardados</h2>
+    <input id="buscar" class="search" placeholder="Buscar ejecutivo, comercio, comuna o RUT..." oninput="renderTabla()">
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Fecha</th><th>Hora</th><th>Ejecutivo</th><th>N°</th><th>Comercio</th><th>Localidad</th><th>Resultado</th><th>Estado</th><th>Venta</th><th>Puntos</th></tr></thead>
+        <tbody id="tabla"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="exportar" class="view">
+  <div class="card">
+    <h2>Exportar reporte</h2>
+    <p>Descarga el reporte completo para abrirlo en Excel o subirlo a Google Sheets.</p>
+    <div class="actions">
+      <button class="primary" onclick="exportarCSV()">Descargar CSV Excel</button>
+      <button class="secondary" onclick="exportarJSON()">Respaldo JSON</button>
+      <button class="dark" onclick="document.getElementById('importFile').click()">Importar respaldo</button>
+      <button class="danger" onclick="borrarTodo()">Borrar datos</button>
+      <input id="importFile" type="file" accept=".json" hidden onchange="importarJSON(event)">
+    </div>
+  </div>
+</section>
+</main>
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
